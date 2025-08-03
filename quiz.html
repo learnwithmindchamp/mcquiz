@@ -1,0 +1,54 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Simple Quiz</title>
+</head>
+<body>
+  <h1>Take the Quiz!</h1>
+  <div id="quizContainer"></div>
+  <input type="text" id="username" placeholder="Your Name" required>
+  <button onclick="submitQuiz()">Submit</button>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbyWD8cjEJemlUD9p1ZGvj9RIT12Q3_KqVTlOH7UCCiNFSCktrAuSfoY0WYz-aNBXTAYvA/exec";
+    let answers = {};
+
+    fetch(scriptURL)
+      .then(res => res.json())
+      .then(data => {
+        let container = document.getElementById("quizContainer");
+        data.forEach(q => {
+          let html = `<p><b>${q.question}</b><br>`;
+          q.options.forEach((opt, idx) => {
+            let id = `${q.qid}_${String.fromCharCode(65 + idx)}`;
+            html += `<input type="radio" name="q${q.qid}" value="${String.fromCharCode(65 + idx)}">${opt}<br>`;
+          });
+          html += `</p>`;
+          container.innerHTML += html;
+        });
+      });
+
+    function submitQuiz() {
+      let user = document.getElementById("username").value;
+      if (!user) return alert("Enter your name");
+
+      const allRadios = document.querySelectorAll("input[type=radio]:checked");
+      let response = {};
+      allRadios.forEach(r => {
+        let qid = r.name.replace("q", "");
+        response[qid] = r.value;
+      });
+
+      fetch(scriptURL, {
+        method: "POST",
+        body: JSON.stringify({ name: user, answers: response }),
+        headers: { "Content-Type": "application/json" }
+      })
+      .then(res => res.text())
+      .then(data => alert("Response submitted!"));
+    }
+  </script>
+</body>
+</html>
